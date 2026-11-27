@@ -491,7 +491,7 @@ details[open] .mc-more{display:none}
 .ed-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px;background:#FBFCFF}
 /* Тек көретін пайдаланушы: қосу, өзгерту, өшіру батырмалары жасырылады */
 body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
-body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
+body.nofiles .st-up,body.nofiles #phToggle,body.nofiles [data-stup],body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
 .log-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
 .log-h b{font-size:15.5px}
 .log-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
@@ -1560,7 +1560,9 @@ try{ if(!localStorage.getItem("darin74_stages")) localStorage.setItem("darin74_s
 var db=null, user=null, assets=null, canWrite=null, writeDenied=false;
 /* GitHub нұсқасы: Firebase баптауы (build-github.ps1 енгізеді). Бос болса, Claude немесе жергілікті режим жұмыс істейді. */
 var FIREBASE_CONFIG={"apiKey":"AIzaSyCJ8ZyyRT-rGR-OZzbWaB_Ylj8ZcTEBnzA","authDomain":"darin74.firebaseapp.com","projectId":"darin74","storageBucket":"darin74.firebasestorage.app","messagingSenderId":"1056104317710","appId":"1:1056104317710:web:3510a9f3d61aaeacaccd5f"};
-var FB_BUCKET=FIREBASE_CONFIG?FIREBASE_CONFIG.storageBucket:"";
+var FB_FILES=false; /* Firebase Storage (Blaze) қосылғанда true етіңіз */
+var FB_BUCKET=FIREBASE_CONFIG&&FB_FILES?FIREBASE_CONFIG.storageBucket:"";
+var STATIC_FILES={"13e03ec0a2d7c7f8cf6e43c3149b4b51":"files/13e03ec0a2d7c7f8cf6e43c3149b4b51.pdf","f1304e41bb10a31c1a326819c710b39d":"files/f1304e41bb10a31c1a326819c710b39d.pdf"}; /* GitHub-та жарияланған файлдар (build-github.ps1 толтырады) */
 var fbUser=null, fbIsAdmin=false;
 var LOGIN_HINT="Дерек қосу немесе өшіру үшін алдымен төмендегі «Мұғалім ретінде кіру» батырмасын басыңыз.";
 var curDir="bastauysh";
@@ -1580,7 +1582,7 @@ function niceMax(v){if(v<=4) return 4; var p=Math.pow(10,Math.floor(Math.log10(v
 function isDiploma(f){var n=(f.name||"").toLowerCase(); return /\.(pdf|png|jpe?g)$/.test(n)||/^(application\/pdf|image\/png|image\/jpeg)$/.test(f.type||"");}
 function fileKind(r){var n=(r.fileName||"").toLowerCase(), t=r.fileType||""; if(/pdf/.test(t)||/\.pdf$/.test(n)) return "pdf"; if(/^image\//.test(t)||/\.(png|jpe?g|webp|gif)$/.test(n)) return "img"; return "other";}
 /* Файлдың мекенжайы: Firebase нұсқасында Storage-тан, Claude нұсқасында /_blob/ арқылы */
-function blobUrl(id){ return FB_BUCKET?"https://firebasestorage.googleapis.com/v0/b/"+FB_BUCKET+"/o/"+encodeURIComponent("files/"+id)+"?alt=media":"/_blob/"+encodeURIComponent(id); }
+function blobUrl(id){ if(STATIC_FILES[id]) return STATIC_FILES[id]; return FB_BUCKET?"https://firebasestorage.googleapis.com/v0/b/"+FB_BUCKET+"/o/"+encodeURIComponent("files/"+id)+"?alt=media":"/_blob/"+encodeURIComponent(id); }
 function isLocal(id){return String(id).indexOf("local-")===0;}
 function fileAttrs(id){return isLocal(id)?'href="#" data-local="'+esc(id)+'"':'href="'+blobUrl(id)+'" target="_blank" rel="noopener"';}
 function imgSrc(id){return isLocal(id)?'data-localimg="'+esc(id)+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="':'src="'+blobUrl(id)+'" loading="lazy"';}
@@ -2353,7 +2355,7 @@ function openForm(kind,presetDir){
     var id="f_"+f.id, lab='<label for="'+id+'">'+esc(f.label)+(f.req?' <i>*</i>':'')+'</label>', inp;
     if(f.type==="select"){inp='<select id="'+id+'"'+(f.req?' required':'')+'><option value="">Таңдаңыз</option>'+f.opts.map(function(o){var v=Array.isArray(o)?o[0]:o, t=Array.isArray(o)?o[1]:o; var sel=(f.id==="direction"&&presetDir===v)||(f.def===v); return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';}).join("")+'</select>';}
     else if(f.type==="textarea"){inp='<textarea id="'+id+'" placeholder="'+esc(f.ph||"")+'"></textarea>';}
-    else if(f.type==="file"){ if(!assets){inp='<div class="hint">Файл жүктеу тек рұқсаты бар мұғалімдерге қолжетімді. Сайт иесінен рұқсат сұраңыз.</div>';} else inp='<input type="file" id="'+id+'"'+(f.accept?' accept="'+f.accept+'"':'')+'><div class="hint">'+(f.only==="diploma"?'PDF немесе PNG (JPG те болады), ең үлкен көлемі 20 МБ':'Ең үлкен көлемі 20 МБ')+'</div>';}
+    else if(f.type==="file"){ if(!assets&&FIREBASE_CONFIG&&!FB_FILES){inp='<div class="hint">Файл жүктеу әзірге қосылмаған. Жазба файлсыз сақталады.</div>';} else if(!assets){inp='<div class="hint">Файл жүктеу тек рұқсаты бар мұғалімдерге қолжетімді. Сайт иесінен рұқсат сұраңыз.</div>';} else inp='<input type="file" id="'+id+'"'+(f.accept?' accept="'+f.accept+'"':'')+'><div class="hint">'+(f.only==="diploma"?'PDF немесе PNG (JPG те болады), ең үлкен көлемі 20 МБ':'Ең үлкен көлемі 20 МБ')+'</div>';}
     else {inp='<input type="text" id="'+id+'" placeholder="'+esc(f.ph||"")+'"'+(f.list?' list="'+f.list+'" autocomplete="off"':'')+'>';}
     return '<div class="field'+(f.full?' full':'')+'">'+lab+inp+'</div>';
   }).join("");
@@ -2381,7 +2383,7 @@ $("mForm").addEventListener("submit",async function(e){
   if(delMode){ var dm=delMode; $("mSave").disabled=true; try{ await db.collection(dm.col).doc(dm.id).delete(); toast("Жазба өшірілді"); closeForm(); }catch(err){ showErr(dbErrText(err)); if(err&&err.code==="invalid_argument") writeDenied=true; } finally{$("mSave").disabled=false; $("mSave").className="btn btn-p";} return; }
   var F=FORMS[curForm], rec={}, file=null;
   for(var i=0;i<F.fields.length;i++){var f=F.fields[i], el=$("f_"+f.id);
-    if(f.type==="file"){ file=el&&el.files&&el.files[0]||null; if(f.req&&!file){showErr(assets?"Файлды таңдаңыз.":"Файл жүктеу рұқсаты жоқ."); return;} continue; }
+    if(f.type==="file"){ file=el&&el.files&&el.files[0]||null; if(f.req&&!file&&!(FIREBASE_CONFIG&&!FB_FILES)){showErr(assets?"Файлды таңдаңыз.":"Файл жүктеу рұқсаты жоқ."); return;} continue; }
     var v=(el.value||"").trim(); if(f.req&&!v){showErr("«"+f.label+"» өрісін толтырыңыз."); el.focus(); return;} rec[f.id]=v.slice(0,600);}
   if(file&&curForm==="achievements"&&!isDiploma(file)){showErr("Тек PDF немесе PNG (JPG) файлын жүктеңіз. Таңдалған файл: "+file.name); return;}
   if(file&&file.size>20*1024*1024){showErr("Файл 20 МБ-тан үлкен. Көлемін кішірейтіп, қайта жүктеңіз."); return;}
@@ -2495,7 +2497,7 @@ async function connectFirebase(){
   catch(e){ st.textContent="Деректер қоймасына қосылу мүмкін болмады. Интернетті тексеріп, бетті қайта ашыңыз."; st.classList.add("show"); for(var k in loaded) loaded[k]=true; renderAll(); return; }
   firebase.initializeApp(FIREBASE_CONFIG);
   db=firebase.firestore(); var storage=firebase.storage(), auth=firebase.auth();
-  assets={ upload: async function(file){ var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10); await storage.ref("files/"+id).put(file,{contentType:file.type||"application/octet-stream"}); return {id:id,sizeBytes:file.size,contentType:file.type||""}; } };
+  if(!FB_FILES){ assets=null; document.body.classList.add("nofiles"); } else assets={ upload: async function(file){ var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10); await storage.ref("files/"+id).put(file,{contentType:file.type||"application/octet-stream"}); return {id:id,sizeBytes:file.size,contentType:file.type||""}; } };
   user={ id: async function(){ return fbUser?fbUser.uid:null; } };
   canWrite=false; renderAuth();
   auth.getRedirectResult().catch(function(err){ if(err&&err.code) toast("Кіру сәтсіз аяқталды: "+err.code); });
@@ -2544,7 +2546,7 @@ async function runImport(){
       all.slice(j,j+400).forEach(function(p){ var o=Object.assign({},p[1]); var id=o.id; delete o.id; batch.set(db.collection(p[0]).doc(id),o,{merge:true}); n++; });
       await batch.commit(); out.textContent="Жазбалар: "+n+" / "+all.length; }
     /* Файлдар: Storage әлі қосылмаса, жазбалар сақталады, файлдарды кейін қайта басып көшіруге болады */
-    var fids=Object.keys(data.files||{}), fok=0, ferr="";
+    var fids=FB_FILES?Object.keys(data.files||{}):[], fok=0, ferr="";
     for(var i=0;i<fids.length;i++){ out.textContent="Жазбалар: "+n+" · файлдар: "+(i+1)+" / "+fids.length;
       try{ var f=data.files[fids[i]]; await storage.ref("files/"+fids[i]).put(dataUriBlob(f.data),{contentType:f.type}); fok++; }catch(fe){ ferr=fe&&fe.code||String(fe); } }
     out.textContent="Дайын: "+n+" жазба көшірілді. Файлдар: "+fok+" / "+fids.length+(ferr?" (файл қоймасы әлі қосылмаған, кейін қайта басыңыз)":"")+"."; toast("Деректер көшірілді");
