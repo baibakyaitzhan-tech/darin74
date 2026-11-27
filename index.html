@@ -489,6 +489,18 @@ details[open] .mc-more{display:none}
 .auth-box .ok{color:var(--green);font-weight:600}.auth-box .no{color:var(--red);font-weight:600}
 .ed-list{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 .ed-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px;background:#FBFCFF}
+/* Тек көретін пайдаланушы: қосу, өзгерту, өшіру батырмалары жасырылады */
+body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
+body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
+.log-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
+.log-h b{font-size:15.5px}
+.log-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.log-t{font-size:13px}
+.log-t th,.log-t td{padding:7px 9px}
+.log-t td small{display:block;color:var(--muted)}
+.log-pages{display:flex;flex-wrap:wrap;gap:4px}
+.log-pages span{background:var(--blue-50);color:var(--blue-d);border-radius:999px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.log-on{color:var(--green);font-weight:600}
 .ed-imp{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .ed-imp p{font-size:13.5px;color:var(--muted)}
 .post-t{font-weight:600;display:flex;flex-direction:column;gap:8px}
@@ -1387,8 +1399,11 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
 <!-- GitHub (Firebase) нұсқасы: мұғалімнің кіруі және әкімші терезесі -->
 <div class="auth-box hide" id="authBox"></div>
 <div class="ov" id="adminOv" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-  <div class="modal" style="max-width:600px">
-    <div class="st-top"><div><h3 id="adminTitle">Сайт әкімшісі</h3><p class="mdesc">Дерек қосып, өшіре алатын мұғалімдердің Google (Gmail) поштасы.</p></div><button class="btn-ghost st-x" type="button" id="adminClose" aria-label="Жабу">✕</button></div>
+  <div class="modal" style="max-width:900px">
+    <div class="st-top"><div><h3 id="adminTitle">Сайт әкімшісі</h3><p class="mdesc">Кім, қашан кіріп-шыққаны және қай бөлімдерді ашқаны. Төменде дерек қоса алатын мұғалімдер тізімі.</p></div><button class="btn-ghost st-x" type="button" id="adminClose" aria-label="Жабу">✕</button></div>
+    <div class="log-h"><b>Кіру журналы</b><span class="note" id="logNote"></span><button class="btn btn-o btn-s" type="button" id="logReload">↻ Жаңарту</button></div>
+    <div class="log-wrap"><table class="log-t"><thead><tr><th>Кім</th><th>Кірген</th><th>Шыққан</th><th>Ашқан бөлімдері</th></tr></thead><tbody id="logBody"><tr><td colspan="4">Жүктелуде…</td></tr></tbody></table></div>
+    <div class="log-h"><b>Дерек қоса алатын мұғалімдер</b></div>
     <form class="vid-form" id="edForm" autocomplete="off" style="margin-bottom:12px"><input type="email" id="edEmail" placeholder="мұғалімнің поштасы: ...@gmail.com" aria-label="Мұғалімнің поштасы" required><button class="btn btn-p" type="submit">+ Қосу</button></form>
     <ul class="ed-list" id="edList"></ul>
     <div class="ed-imp">
@@ -2416,12 +2431,60 @@ function subscribeAll(){
     },function(err){ clearTimeout(timer); loaded[col]=true; var s=$("stStatus"); s.textContent="Деректерді жүктеу тоқтады. Бетті қайта ашып көріңіз."; s.classList.add("show"); renderAll(); });
   });
 }
+/* ---------- Кіру журналы: кім кірді, қай бөлімді ашты, қашан кіріп-шықты (тек кірген пайдаланушылар) ---------- */
+var visitRef=null, visitBeat=null, lastLoggedPage="";
+function pageLabel(){
+  var h=(location.hash||"").replace("#","")||"basty";
+  if(h.indexOf("mm-")===0&&MM_PROJECTS[h.slice(3)]) return "ММ live: "+MM_PROJECTS[h.slice(3)];
+  if(h==="batyrlar") return "ММ live: «Батырлар институты»";
+  if(h==="seriktes") return "Ғылыми серіктестік: Зерттеу сәттері";
+  var a=document.querySelector('[data-nav="'+h+'"] span'); return a?a.textContent.replace(/\s+/g," ").trim():"Басты бет";
+}
+function nowIso(){ return new Date().toISOString(); }
+async function startVisit(u){
+  stopVisit(false);
+  var key="darin74_visit_"+u.uid, saved=null; try{ saved=sessionStorage.getItem(key); }catch(_){}
+  try{
+    if(saved){ visitRef=db.collection("visits").doc(saved); await visitRef.update({lastSeen:nowIso(),end:null}); }
+    else{ visitRef=db.collection("visits").doc(); await visitRef.set({uid:u.uid,email:(u.email||"").toLowerCase(),name:u.displayName||"",start:nowIso(),lastSeen:nowIso(),end:null,pages:[]}); try{ sessionStorage.setItem(key,visitRef.id); }catch(_){} }
+  }catch(_){ visitRef=null; return; }
+  lastLoggedPage=""; logPage();
+  visitBeat=setInterval(function(){ if(visitRef&&document.visibilityState==="visible") visitRef.update({lastSeen:nowIso()}).catch(function(){}); },60000);
+}
+function logPage(){
+  if(!visitRef) return; var p=pageLabel(); if(p===lastLoggedPage) return; lastLoggedPage=p;
+  visitRef.update({pages:firebase.firestore.FieldValue.arrayUnion({p:p,at:nowIso()}),lastSeen:nowIso()}).catch(function(){});
+}
+function stopVisit(markEnd){
+  if(visitBeat){ clearInterval(visitBeat); visitBeat=null; }
+  if(visitRef&&markEnd){ var r=visitRef; r.update({end:nowIso(),lastSeen:nowIso()}).catch(function(){}); }
+  if(markEnd){ try{ Object.keys(sessionStorage).forEach(function(k){ if(k.indexOf("darin74_visit_")===0) sessionStorage.removeItem(k); }); }catch(_){} }
+  visitRef=null;
+}
+function fmtDT(iso){ if(!iso) return ""; var d=new Date(iso); if(isNaN(d)) return ""; var p=function(n){return String(n).padStart(2,"0");}; return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+function fmtT(iso){ var d=new Date(iso); if(isNaN(d)) return ""; return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+async function loadLog(){
+  var body=$("logBody"); body.innerHTML='<tr><td colspan="4">Жүктелуде…</td></tr>';
+  try{
+    var s=await db.collection("visits").orderBy("start","desc").limit(300).get();
+    var rows=s.docs.map(function(d){ return d.data(); });
+    var online=0, now=Date.now();
+    body.innerHTML=rows.length?rows.map(function(v){
+      var seen=new Date(v.lastSeen||v.start).getTime(), isOn=!v.end&&now-seen<3*60000; if(isOn) online++;
+      var out=v.end?fmtDT(v.end):(isOn?'<span class="log-on">● қазір сайтта</span>':fmtDT(v.lastSeen)+'<small>соңғы белсенділік</small>');
+      var pages=(v.pages||[]).map(function(x){ return '<span title="'+esc(fmtDT(x.at))+'">'+esc(fmtT(x.at))+' · '+esc(x.p)+'</span>'; }).join("");
+      return '<tr><td><b>'+esc(v.name||v.email)+'</b><small>'+esc(v.email||"")+'</small></td><td>'+fmtDT(v.start)+'</td><td>'+out+'</td><td><div class="log-pages">'+(pages||'—')+'</div></td></tr>';
+    }).join(""):'<tr><td colspan="4">Әзірге ешкім кірмеген.</td></tr>';
+    $("logNote").textContent="Барлығы: "+rows.length+" кіру · қазір сайтта: "+online;
+  }catch(err){ body.innerHTML='<tr><td colspan="4">'+esc(dbErrText(err))+'</td></tr>'; }
+}
 function renderAuth(){
+  document.body.classList.toggle("ro",!canWrite);
   var b=$("authBox"); b.classList.remove("hide");
   if(!fbUser){ b.className="auth-box out"; b.innerHTML='<button class="btn btn-p btn-s" type="button" id="loginBtn">🔑 Мұғалім ретінде кіру</button>'; return; }
   b.className="auth-box";
-  b.innerHTML='<span class="who">'+esc(fbUser.email||"")+'</span>'+(canWrite?'<span class="ok">✓ мұғалім</span>':'<span class="no">тізімде жоқ</span>')+
-    (fbIsAdmin?'<button class="btn btn-o btn-s" type="button" id="adminBtn">Әкімші</button>':'')+'<button class="btn btn-ghost" type="button" id="logoutBtn">Шығу</button>';
+  b.innerHTML='<span class="who">'+esc(fbUser.email||"")+'</span>'+(canWrite?'<span class="ok">✓ өңдей алады</span>':'<span class="note">тек көру</span>')+
+    (fbIsAdmin?'<button class="btn btn-o btn-s" type="button" id="adminBtn">Әкімші парақшасы</button>':'')+'<button class="btn btn-ghost" type="button" id="logoutBtn">Шығу</button>';
 }
 function renderEditors(list){
   $("edList").innerHTML=list.length?list.map(function(e){ return '<li><span>'+esc(e)+'</span><button class="btn-ghost" type="button" data-eddel="'+esc(e)+'" aria-label="Өшіру">'+ICONS.trash+'</button></li>'; }).join(""):'<li><span class="note">Әзірге мұғалім қосылмаған.</span></li>';
@@ -2438,8 +2501,9 @@ async function connectFirebase(){
   document.addEventListener("click",async function(e){
     var t=e.target;
     if(t.closest("#loginBtn")){ try{ await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }catch(err){ if(err&&err.code!=="auth/popup-closed-by-user") toast("Кіру сәтсіз аяқталды: "+(err.code||err.message)); } return; }
-    if(t.closest("#logoutBtn")){ await auth.signOut(); toast("Сайттан шықтыңыз"); return; }
-    if(t.closest("#adminBtn")){ $("adminOv").classList.add("show"); loadEditors(); return; }
+    if(t.closest("#logoutBtn")){ stopVisit(true); await auth.signOut(); toast("Сайттан шықтыңыз"); return; }
+    if(t.closest("#adminBtn")){ $("adminOv").classList.add("show"); loadEditors(); loadLog(); return; }
+    if(t.closest("#logReload")){ loadLog(); return; }
     if(t.closest("#adminClose")||t===$("adminOv")){ $("adminOv").classList.remove("show"); return; }
     var d=t.closest("[data-eddel]"); if(d){ var em=d.getAttribute("data-eddel"); if(d.dataset.sure!=="1"){ d.dataset.sure="1"; d.textContent="Өшіру?"; return; } try{ await db.collection("editors").doc(em).delete(); toast("Өшірілді: "+em); loadEditors(); }catch(err){ toast(dbErrText(err)); } return; }
     if(t.closest("#impBtn")) runImport();
@@ -2454,7 +2518,12 @@ async function connectFirebase(){
       try{ await db.collection("editors").limit(1).get(); fbIsAdmin=true; canWrite=true; }catch(_){}
     }
     renderAuth();
+    if(u) startVisit(u); else stopVisit(false);
   });
+  window.addEventListener("hashchange",function(){ setTimeout(logPage,50); });
+  /* Бет жабылғанда «шықты» уақыты белгіленеді */
+  window.addEventListener("pagehide",function(){ if(visitRef) visitRef.update({end:nowIso(),lastSeen:nowIso()}).catch(function(){}); });
+  document.addEventListener("visibilitychange",function(){ if(visitRef&&document.visibilityState==="visible") visitRef.update({end:null,lastSeen:nowIso()}).catch(function(){}); });
   subscribeAll();
 }
 /* Бастапқы деректерді көшіру: import-data.js (build-github.ps1 жасайды) бір рет жүктеліп, Firestore мен Storage-қа жазылады */
