@@ -2498,9 +2498,16 @@ async function connectFirebase(){
   assets={ upload: async function(file){ var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10); await storage.ref("files/"+id).put(file,{contentType:file.type||"application/octet-stream"}); return {id:id,sizeBytes:file.size,contentType:file.type||""}; } };
   user={ id: async function(){ return fbUser?fbUser.uid:null; } };
   canWrite=false; renderAuth();
+  auth.getRedirectResult().catch(function(err){ if(err&&err.code) toast("Кіру сәтсіз аяқталды: "+err.code); });
   document.addEventListener("click",async function(e){
     var t=e.target;
-    if(t.closest("#loginBtn")){ try{ await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }catch(err){ if(err&&err.code!=="auth/popup-closed-by-user") toast("Кіру сәтсіз аяқталды: "+(err.code||err.message)); } return; }
+    if(t.closest("#loginBtn")){ var prov=new firebase.auth.GoogleAuthProvider(); prov.setCustomParameters({prompt:"select_account"});
+      try{ await auth.signInWithPopup(prov); }
+      catch(err){ var c=err&&err.code||"";
+        /* Терезе ашылмаса, кіру сол беттің өзінде жалғасады */
+        if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"||c==="auth/cancelled-popup-request"){ try{ await auth.signInWithRedirect(prov); }catch(e2){ toast("Кіру сәтсіз аяқталды: "+(e2.code||e2.message)); } }
+        else if(c!=="auth/popup-closed-by-user") toast("Кіру сәтсіз аяқталды: "+(c||err.message)); }
+      return; }
     if(t.closest("#logoutBtn")){ stopVisit(true); await auth.signOut(); toast("Сайттан шықтыңыз"); return; }
     if(t.closest("#adminBtn")){ $("adminOv").classList.add("show"); loadEditors(); loadLog(); return; }
     if(t.closest("#logReload")){ loadLog(); return; }
