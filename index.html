@@ -2532,14 +2532,15 @@ async function runImport(){
   try{
     if(!window.DARIN74_IMPORT){ out.textContent="Деректер жүктелуде…"; await loadScript("import-data.js"); }
     var data=window.DARIN74_IMPORT, n=0, storage=firebase.storage();
-    var fids=Object.keys(data.files||{});
-    for(var i=0;i<fids.length;i++){ out.textContent="Файлдар: "+(i+1)+" / "+fids.length;
-      var f=data.files[fids[i]]; await storage.ref("files/"+fids[i]).put(dataUriBlob(f.data),{contentType:f.type}); }
     var all=[]; Object.keys(data.cols).forEach(function(c){ data.cols[c].forEach(function(r){ all.push([c,r]); }); });
     for(var j=0;j<all.length;j+=400){ var batch=db.batch();
       all.slice(j,j+400).forEach(function(p){ var o=Object.assign({},p[1]); var id=o.id; delete o.id; batch.set(db.collection(p[0]).doc(id),o,{merge:true}); n++; });
       await batch.commit(); out.textContent="Жазбалар: "+n+" / "+all.length; }
-    out.textContent="Дайын: "+n+" жазба және "+fids.length+" файл көшірілді."; toast("Деректер көшірілді");
+    /* Файлдар: Storage әлі қосылмаса, жазбалар сақталады, файлдарды кейін қайта басып көшіруге болады */
+    var fids=Object.keys(data.files||{}), fok=0, ferr="";
+    for(var i=0;i<fids.length;i++){ out.textContent="Жазбалар: "+n+" · файлдар: "+(i+1)+" / "+fids.length;
+      try{ var f=data.files[fids[i]]; await storage.ref("files/"+fids[i]).put(dataUriBlob(f.data),{contentType:f.type}); fok++; }catch(fe){ ferr=fe&&fe.code||String(fe); } }
+    out.textContent="Дайын: "+n+" жазба көшірілді. Файлдар: "+fok+" / "+fids.length+(ferr?" (файл қоймасы әлі қосылмаған, кейін қайта басыңыз)":"")+"."; toast("Деректер көшірілді");
   }catch(err){ out.textContent="Қате: "+(err&&err.code?dbErrText(err):(err&&err.message||err)); }
   finally{ btn.disabled=false; }
 }
