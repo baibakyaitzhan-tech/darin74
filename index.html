@@ -334,7 +334,7 @@ nav.menu a.cur{color:var(--blue);background:var(--blue-50)}
 .pc-acts .go:hover{text-decoration:underline}
 .pc-doc{background:#fff;border:1px dashed var(--blue);border-radius:8px;padding:3px 10px}
 .pdocs{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);max-width:760px}
-.pdocs .st-docs{margin-bottom:12px}
+.pdocs .st-docs{margin:0 0 12px;padding:0;list-style:none}
 .pdoc-form{display:flex;flex-direction:column;gap:8px}
 .pdoc-form input[type=text],.pdoc-form input[type=url]{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14.5px;background:#FBFCFF}
 .pdoc-form input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-100)}
@@ -343,6 +343,9 @@ nav.menu a.cur{color:var(--blue);background:var(--blue-50)}
 .pdoc-row .btn{margin-left:auto}
 .st-doc-a .ficon.lnk{background:var(--blue)}
 a.st-doc-a{text-decoration:none}
+.proj-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jump-hl{animation:jumpHl 1.6s ease-out}
+@keyframes jumpHl{0%{box-shadow:0 0 0 6px var(--blue-100)}100%{box-shadow:0 0 0 0 transparent}}
 .vid-list{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .vid{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 10px 12px 12px;background:#FBFCFF}
 .vid-list .vid-empty{grid-column:1/-1}
@@ -506,7 +509,7 @@ details[open] .mc-more{display:none}
 .ed-list{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 .ed-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px;background:#FBFCFF}
 /* Тек көретін пайдаланушы: қосу, өзгерту, өшіру батырмалары жасырылады */
-body.ro .pc-doc,body.ro #pdocForm,body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
+body.ro [data-jump],body.ro .pc-doc,body.ro #pdocForm,body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
 body.nofiles .st-up,body.nofiles #phToggle,body.nofiles [data-stup],body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
 .log-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
 .log-h b{font-size:15.5px}
@@ -966,14 +969,14 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
       </ul>
     </div>
     <div class="pat">
-      <div class="card pcard"><a class="pc-t" href="#mm-oqu-sayahaty"><h4>«Оқу саяхаты: мәтіннің құпиясын аш»</h4></a><div class="pc-acts"><a class="go" href="#mm-oqu-sayahaty">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-oqu-sayahaty:docs">+ Құжат қосу</a></div></div>
-      <div class="card pcard"><a class="pc-t" href="#mm-kitanfest"><h4>Kitanfest</h4></a><div class="pc-acts"><a class="go" href="#mm-kitanfest">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-kitanfest:docs">+ Құжат қосу</a></div></div>
-      <div class="card pcard"><a class="pc-t" href="#mm-etnostudy"><h4>Этноstudy</h4></a><div class="pc-acts"><a class="go" href="#mm-etnostudy">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-etnostudy:docs">+ Құжат қосу</a></div></div>
-      <div class="card pcard"><a class="pc-t" href="#batyrlar"><h4>«Батырлар институты»</h4></a><div class="pc-acts"><a class="go" href="#batyrlar">Бейнелерді көру →</a><a class="go pc-doc" href="#batyrlar:docs">+ Құжат қосу</a></div></div>
-      <div class="card pcard"><a class="pc-t" href="#mm-tugan-elge"><h4>«Туған елге тағзым»</h4></a><div class="pc-acts"><a class="go" href="#mm-tugan-elge">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-tugan-elge:docs">+ Құжат қосу</a></div></div>
-      <div class="card pcard"><a class="pc-t" href="#mm-ya-chitatel"><h4>«Я читатель»</h4></a><div class="pc-acts"><a class="go" href="#mm-ya-chitatel">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-ya-chitatel:docs">+ Құжат қосу</a></div></div>
-      <div class="card pcard"><a class="pc-t" href="#mm-video-dubbing"><h4>«Video Dubbing: Ағылшын тілін үйренуде бейнематериалдарды дубляждау»</h4></a><div class="pc-acts"><a class="go" href="#mm-video-dubbing">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-video-dubbing:docs">+ Құжат қосу</a></div></div>
-      <div class="card pcard"><a class="pc-t" href="#mm-zhasandy-intellekt"><h4>«Жасанды интеллект: Мектептегі жаңа мүмкіндік»</h4></a><div class="pc-acts"><a class="go" href="#mm-zhasandy-intellekt">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-zhasandy-intellekt:docs">+ Құжат қосу</a></div></div>
+      <a class="card pcard" href="#mm-oqu-sayahaty"><h4>«Оқу саяхаты: мәтіннің құпиясын аш»</h4><span class="go">Ашу →</span></a>
+      <a class="card pcard" href="#mm-kitanfest"><h4>Kitanfest</h4><span class="go">Ашу →</span></a>
+      <a class="card pcard" href="#mm-etnostudy"><h4>Этноstudy</h4><span class="go">Ашу →</span></a>
+      <a class="card pcard" href="#batyrlar"><h4>«Батырлар институты»</h4><span class="go">Ашу →</span></a>
+      <a class="card pcard" href="#mm-tugan-elge"><h4>«Туған елге тағзым»</h4><span class="go">Ашу →</span></a>
+      <a class="card pcard" href="#mm-ya-chitatel"><h4>«Я читатель»</h4><span class="go">Ашу →</span></a>
+      <a class="card pcard" href="#mm-video-dubbing"><h4>«Video Dubbing: Ағылшын тілін үйренуде бейнематериалдарды дубляждау»</h4><span class="go">Ашу →</span></a>
+      <a class="card pcard" href="#mm-zhasandy-intellekt"><h4>«Жасанды интеллект: Мектептегі жаңа мүмкіндік»</h4><span class="go">Ашу →</span></a>
     </div>
   </div>
 </section>
@@ -988,7 +991,11 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
         <h2 id="projTitle">«Батырлар институты»</h2>
         <p class="sub">Жоба аясында түсірілген бейнематериалдар.</p>
       </div>
-      <a class="btn btn-o" href="#ulttyq">← ММ live</a>
+      <div class="proj-acts">
+        <button class="btn btn-p" type="button" data-jump="vidUrl">+ Бейне қосу</button>
+        <button class="btn btn-p" type="button" data-jump="pdocTitle">+ Құжат қосу</button>
+        <a class="btn btn-o" href="#ulttyq">← ММ live</a>
+      </div>
     </div>
     <ol class="vid-list" id="vidList" aria-label="«Батырлар институты» бейнелері"></ol>
     <form class="vid-form" id="vidForm" autocomplete="off">
@@ -1943,6 +1950,9 @@ function renderPdocs(){
     return '<li class="st-doc">'+open+'<button class="btn-ghost" data-del="pdocs" data-id="'+esc(d.id)+'" aria-label="Құжатты өшіру">'+ICONS.trash+'</button></li>';
   }).join("");
 }
+/* Жоба бетінің жоғарғы батырмалары: тиісті форманы көрсетіп, өріске меңзерді қояды */
+document.addEventListener("click",function(e){ var b=e.target.closest("[data-jump]"); if(!b) return; var el=$(b.getAttribute("data-jump")); if(!el) return;
+  var box=el.closest("form")||el; box.scrollIntoView({behavior:"smooth",block:"center"}); box.classList.remove("jump-hl"); void box.offsetWidth; box.classList.add("jump-hl"); setTimeout(function(){ el.focus({preventScroll:true}); },350); });
 $("pdocFile").addEventListener("change",function(){ var f=this.files&&this.files[0]; $("pdocFileName").textContent=f?"Таңдалды: "+f.name:""; if(f&&!$("pdocTitle").value.trim()) $("pdocTitle").value=f.name.replace(/\.[^.]+$/,""); });
 $("pdocForm").addEventListener("submit",async function(e){
   e.preventDefault();
