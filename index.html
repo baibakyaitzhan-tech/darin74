@@ -522,8 +522,8 @@ details[open] .mc-more{display:none}
 .ed-list{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 .ed-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px;background:#FBFCFF}
 /* Тек көретін пайдаланушы: қосу, өзгерту, өшіру батырмалары жасырылады */
-body.ro [data-jump],body.ro .pc-doc,body.ro #pdocForm,body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
-body.nofiles .st-up:not(.keep-up),body.nofiles #phToggle,body.nofiles [data-stup],body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
+body.ro .edit-only,body.ro #serVidForm,body.ro [data-jump],body.ro .pc-doc,body.ro #pdocForm,body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
+body.nofiles .st-up:not(.keep-up),body.nofiles [data-stup],body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
 .log-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
 .log-h b{font-size:15.5px}
 .log-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
@@ -935,7 +935,7 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
         <h2>Серіктестермен жүзеге асырылған жобалық-зерттеу кейстері</h2>
         <p class="sub">Кәсіпорындарда, мемлекеттік емес оқу орындарында және ҒЗИ зертханаларында жүргізілген жұмыстардың сипаттамасы.</p>
       </div>
-      <button class="btn btn-p" data-add="cases">+ Кейс қосу</button>
+      <div class="proj-acts"><button class="btn btn-p" data-add="cases">+ Кейс қосу</button><a class="btn btn-o edit-only" href="#seriktes:photo">📷 Фото қосу</a><a class="btn btn-o edit-only" href="#seriktes:video">🎬 Бейне қосу</a></div>
     </div>
     <div class="pat" style="margin-bottom:18px;max-width:560px">
       <a class="card pcard" href="#seriktes"><h4>Серіктес ұйымдардағы зерттеу сәттері</h4><p style="font-size:14px;color:var(--muted)">Оқушылардың ЖОО зертханаларында жүргізген зерттеулерінен суреттер</p><span class="go">Ашу →</span></a>
@@ -954,15 +954,24 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
         <h2>Серіктес ұйымдардағы зерттеу сәттері</h2>
         <p class="sub">Оқушылардың ЖОО зертханаларында жүргізген зерттеулерінен суреттер.</p>
       </div>
-      <button class="btn btn-p" type="button" id="phToggle">+ Қосу</button>
+      <div class="proj-acts"><button class="btn btn-p" type="button" id="phToggle">📷 Фото қосу</button><button class="btn btn-o edit-only" type="button" data-jump="serVidUrl">🎬 Бейне қосу</button></div>
     </div>
     <form class="news-form hide" id="phForm" autocomplete="off">
       <textarea id="phText" rows="4" placeholder="Суреттің тақырыбы (міндетті емес)" aria-label="Суреттің тақырыбы"></textarea>
-      <label class="st-up" style="margin-top:0;width:fit-content">📷 Сурет таңдау (PNG, JPG)<input type="file" id="phFile" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden></label>
+      <label class="st-up keep-up" style="margin-top:0;width:fit-content">📷 Сурет таңдау (PNG, JPG)<input type="file" id="phFile" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden></label>
       <span class="note" id="phFileName"></span>
       <div class="news-form-foot"><button class="btn btn-o btn-s" type="button" id="phCancel">Бас тарту</button><button class="btn btn-p btn-s" type="submit" id="phSave">Жариялау</button></div>
     </form>
     <div class="news-feed" id="phFeed"></div>
+    <div class="pdocs" id="serVids" style="max-width:640px;margin-left:auto;margin-right:auto">
+      <h3>Бейнелер</h3>
+      <p class="note" style="margin:4px 0 12px">Серіктес ұйымдардағы зерттеулерден түсірілген бейнелердің сілтемесі (YouTube, Instagram, Google Drive т.б.).</p>
+      <ol class="vid-list" id="serVidList" aria-label="Серіктестіктегі бейнелер"></ol>
+      <form class="vid-form" id="serVidForm" autocomplete="off">
+        <input type="url" id="serVidUrl" placeholder="Бейне сілтемесін қойыңыз" aria-label="Бейне сілтемесі" required>
+        <button class="btn btn-p" id="serVidAdd" type="submit">+ Қосу</button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -1729,7 +1738,7 @@ var MM_PROJECTS={
 };
 var curProj="batyrlar";
 function route(){
-  var h=(location.hash||"").replace("#",""), wantDocs=/:docs$/.test(h); h=h.replace(/:docs$/,"");
+  var h=(location.hash||"").replace("#",""), act=(/:([a-z]+)$/.exec(h)||[])[1]||"", wantDocs=act==="docs"; h=h.replace(/:[a-z]+$/,"");
   if(h.indexOf("mm-")===0&&MM_PROJECTS[h.slice(3)]){ curProj=h.slice(3); h="batyrlar"; }
   else if(h==="batyrlar") curProj="batyrlar";
   if(PAGES.indexOf(h)<0) h="basty";
@@ -1738,6 +1747,9 @@ function route(){
   document.querySelectorAll("[data-nav]").forEach(function(a){var on=a.dataset.nav===(NAV_PARENT[h]||h); a.classList.toggle("cur",on); if(on){ a.setAttribute("aria-current","page"); var m=$("menu"); if(m&&m.scrollWidth>m.clientWidth){ m.scrollLeft=Math.max(0,a.offsetLeft-m.offsetLeft-m.clientWidth/2+a.offsetWidth/2); } } else a.removeAttribute("aria-current");});
   window.scrollTo(0,0);
   /* «+ Құжат қосу» батырмасынан келсе, бет «Құжаттар» бөлімінен ашылады */
+  /* «Ғылыми серіктестік» бетіндегі «Фото қосу» / «Бейне қосу» батырмаларынан келгенде */
+  if(h==="seriktes"&&act==="photo") setTimeout(function(){ var f=$("phForm"); f.classList.remove("hide"); f.scrollIntoView({block:"center"}); $("phText").focus({preventScroll:true}); },60);
+  if(h==="seriktes"&&act==="video") setTimeout(function(){ var f=$("serVidForm"); f.scrollIntoView({block:"center"}); $("serVidUrl").focus({preventScroll:true}); },60);
   if(wantDocs&&h==="batyrlar") setTimeout(function(){ var d=$("pdocs"); if(d){ d.scrollIntoView({block:"start"}); var t=$("pdocTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); } },60);
 }
 window.addEventListener("hashchange",route);
@@ -2092,6 +2104,11 @@ function renderPhotos(){
   var list=S.photos.slice().sort(function(a,b){return String(b.createdAt||"").localeCompare(String(a.createdAt||""));});
   if(!list.length){box.innerHTML='<div class="empty">Әзірге жазба жоқ. «+ Қосу» батырмасын басыңыз.</div>';return;}
   box.innerHTML=list.map(function(n){
+    if(n.src&&!n.fileId){ /* GitHub: фото жазбаның ішінде сақталған */
+      return '<article class="post"><header class="post-h"><span class="post-av" aria-hidden="true">74</span><span class="post-who"><b>Дарын-74</b><small>Ғылыми серіктестік · '+esc(newsDate(n.createdAt))+'</small></span>'+
+        '<button class="btn-ghost" data-del="photos" data-id="'+esc(n.id)+'" aria-label="Жазбаны өшіру">'+ICONS.trash+'</button></header>'+
+        ((n.title||"").trim()?'<div class="post-b post-t">'+newsHtml(n.title).replace(/<p class="gap"><\/p>/g,"")+'</div>':'')+
+        '<button type="button" class="post-img" data-imgsrc="'+esc(n.src)+'" data-name="'+esc(n.fileName||"Сурет")+'" aria-label="Суретті үлкейту"><img src="'+esc(n.src)+'" alt="'+esc(n.title||"Серіктес ұйымдағы зерттеу сәті")+'" loading="lazy"></button></article>'; }
     var src=n.fileId?photoSrc(n.fileId):"";
     return '<article class="post"><header class="post-h"><span class="post-av" aria-hidden="true">74</span><span class="post-who"><b>Дарын-74</b><small>Ғылыми серіктестік · '+esc(newsDate(n.createdAt))+'</small></span>'+
       '<button class="btn-ghost" data-del="photos" data-id="'+esc(n.id)+'" aria-label="Жазбаны өшіру">'+ICONS.trash+'</button></header>'+
@@ -2109,15 +2126,43 @@ $("phForm").addEventListener("submit",async function(e){
   if(!/\.(png|jpe?g)$/i.test(f.name)&&!/^image\/(png|jpeg)$/.test(f.type||"")){toast("Тек PNG немесе JPG сурет жүктеңіз");return;}
   if(f.size>20*1024*1024){toast("Сурет 20 МБ-тан үлкен");return;}
   if(!db){toast("Деректер қоймасына қосылу мүмкін болмады. Claude жүйесіне кіріп, бетті қайта ашыңыз.");return;}
-  if(!assets){toast("Файл жүктеу рұқсаты жоқ.");return;}
   if(writeDenied||canWrite===false){toast("Сізде жазба қосу рұқсаты жоқ.");return;}
   var b=$("phSave"); b.disabled=true; b.textContent="Жүктелуде…";
   try{
-    var up=await assets.upload(f);
-    await db.collection("photos").add({title:t.slice(0,1200),fileId:up.id,fileName:f.name,fileType:f.type||up.contentType||"",createdAt:new Date().toISOString()});
+    var rec={title:t.slice(0,1200),fileName:f.name,createdAt:new Date().toISOString()};
+    if(assets){ var up=await assets.upload(f); rec.fileId=up.id; rec.fileType=f.type||up.contentType||""; }
+    else { /* Файл қоймасы жоқ жерде (GitHub) фото кішірейтіліп жазбаның ішінде сақталады */
+      var src=await shrinkImage(f,1600,0.8); if(src.length>700000) src=await shrinkImage(f,1280,0.72); if(src.length>900000) src=await shrinkImage(f,1024,0.65);
+      rec.src=src; rec.fileType="image/jpeg"; }
+    await db.collection("photos").add(rec);
     $("phText").value=""; $("phFile").value=""; $("phFileName").textContent=""; $("phForm").classList.add("hide"); toast("Жарияланды");
   }catch(err){ toast(err&&err.code?dbErrText(err):"Сурет жүктелмеді: "+(err&&err.message?err.message:"белгісіз қате")); if(err&&err.code==="invalid_argument") writeDenied=true; }
   finally{ b.disabled=false; b.textContent="Жариялау"; }
+});
+/* ---------- Ғылыми серіктестік: бейне сілтемелері (videos жинағы, project="seriktes") ---------- */
+function renderSerVideos(){
+  var box=$("serVidList"); if(!box) return;
+  if(!loaded.videos){box.innerHTML='<li class="vid-empty">Жүктелуде…</li>';return;}
+  var list=S.videos.filter(function(v){return v.project==="seriktes";}).sort(function(a,b){return (a.order||0)-(b.order||0);});
+  if(!list.length){box.innerHTML='<li class="vid-empty">Әзірге бейне жоқ.</li>';return;}
+  box.innerHTML=list.map(function(v,i){
+    var u=/^https:\/\//i.test(v.url||"")?v.url:"#";
+    return '<li class="vid"><span class="vid-n num">'+(i+1)+'</span>'+
+      '<a class="vid-a" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="vid-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>'+
+      '<span class="vid-t"><b>Бейне №'+(i+1)+'</b><small>Көру үшін басыңыз</small></span></a>'+
+      '<button class="btn-ghost" data-del="videos" data-id="'+esc(v.id)+'" aria-label="Өшіру: бейне №'+(i+1)+'">'+ICONS.trash+'</button></li>';
+  }).join("");
+}
+$("serVidForm").addEventListener("submit",async function(e){
+  e.preventDefault(); var inp=$("serVidUrl"), url=(inp.value||"").trim();
+  if(!/^https:\/\/\S+$/i.test(url)){toast("Сілтеме https:// деп басталуы керек");inp.focus();return;}
+  if(!db){toast("Деректер қоймасына қосылу мүмкін болмады. Бетті қайта ашыңыз.");return;}
+  if(writeDenied||canWrite===false){toast("Сізде бейне қосу рұқсаты жоқ.");return;}
+  var btn=$("serVidAdd"); btn.disabled=true;
+  try{ var mx=S.videos.reduce(function(m,v){return Math.max(m,v.order||0);},0);
+    await db.collection("videos").add({project:"seriktes",url:url,title:"бейне сілтемесі",order:mx+1,createdAt:new Date().toISOString()}); inp.value=""; toast("Бейне қосылды"); }
+  catch(err){ toast(dbErrText(err)); if(err&&err.code==="invalid_argument") writeDenied=true; }
+  finally{ btn.disabled=false; }
 });
 /* Әдістеме бетіндегі мысал: Мирзаеваның дипломы жетістіктер базасынан алынады */
 function renderCaseStudy(){
@@ -2468,7 +2513,7 @@ $("stForm").addEventListener("submit",async function(e){
   catch(err){ toast(dbErrText(err)); if(err&&err.code==="invalid_argument") writeDenied=true; }
   finally{ b.disabled=false; }
 });
-function renderAll(){renderTab();renderMonitoring();renderStudents();renderAchievements();renderCases();renderMaterials();renderVideos();renderPdocs();renderNews();renderPhotos();renderCaseStudy();renderStages();hydrateLocal();}
+function renderAll(){renderTab();renderMonitoring();renderStudents();renderAchievements();renderCases();renderMaterials();renderVideos();renderPdocs();renderNews();renderPhotos();renderSerVideos();renderCaseStudy();renderStages();hydrateLocal();}
 
 /* ---------- Формалар ---------- */
 var dirOpts=DIR_KEYS.map(function(k){return [k,DIRS[k].name];});
@@ -2597,7 +2642,7 @@ function subscribeAll(){
 /* ---------- Кіру журналы: кім кірді, қай бөлімді ашты, қашан кіріп-шықты (тек кірген пайдаланушылар) ---------- */
 var visitRef=null, visitBeat=null, lastLoggedPage="";
 function pageLabel(){
-  var h=(location.hash||"").replace("#","").replace(/:docs$/,"")||"basty";
+  var h=(location.hash||"").replace("#","").replace(/:[a-z]+$/,"")||"basty";
   if(h.indexOf("mm-")===0&&MM_PROJECTS[h.slice(3)]) return "ММ live: "+MM_PROJECTS[h.slice(3)];
   if(h==="batyrlar") return "ММ live: «Батырлар институты»";
   if(h==="seriktes") return "Ғылыми серіктестік: Зерттеу сәттері";
