@@ -1961,7 +1961,7 @@ function renderMaterials(){
   $("matGrid").innerHTML=list.map(function(m){
     var e=ext(m.fileName)||(m.kind==="Бейнеролик"?"MP4":"DOC");
     return '<article class="card mat"><div class="ficon">'+esc(e)+'</div><div class="body"><h4>'+esc(m.title)+sampleTag(m)+'</h4>'+
-      '<div class="meta">'+esc(m.kind)+' · '+esc(m.author||"")+(m.createdAt?' · '+fmtDate(m.createdAt):'')+'</div>'+
+      '<div class="meta">'+esc(m.kind)+(m.author?' · '+esc(m.author):"")+(m.createdAt?' · '+fmtDate(m.createdAt):'')+'</div>'+
       (m.desc?'<p style="font-size:14px;color:var(--muted);margin-top:6px">'+esc(m.desc)+'</p>':'')+
       '<div class="acts">'+(m.direction==="zhalpy"?'<span class="chip gray">Жалпы</span>':dirTag(m.direction))+
       (m.fileId?(fileKind(m)==="other"?'<a '+fileAttrs(m.fileId)+'>Ашу</a>':'<button type="button" class="linkbtn" data-view="'+esc(m.fileId)+'" data-kind="'+(fileKind(m)==="pdf"?"pdf":"img")+'" data-name="'+esc(m.fileName||m.title||"")+'">Ашу</button>'):'<span class="note">Файл жоқ</span>')+
@@ -2555,7 +2555,6 @@ var FORMS={
     {id:"title",label:"Атауы",req:1,full:1},
     {id:"kind",label:"Түрі",type:"select",opts:KINDS,req:1},
     {id:"direction",label:"Бағыты",type:"select",opts:dirOpts.concat([["zhalpy","Жалпы"]]),req:1},
-    {id:"author",label:"Авторы",req:1,full:1,ph:"Мұғалімнің аты-жөні"},
     {id:"desc",label:"Қысқаша сипаттама",type:"textarea",full:1},
     {id:"file",label:"Файл",type:"file",full:1,req:1}]}
 };
