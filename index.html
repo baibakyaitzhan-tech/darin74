@@ -502,6 +502,19 @@ details[open] .mc-more{display:none}
 .news-form textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;background:#FBFCFF;resize:vertical}
 .news-form textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-100)}
 .news-form-foot{display:flex;justify-content:flex-end;gap:8px}
+.news-ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.news-ph .st-up{margin-top:0}
+.news-thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.news-thumbs:empty{display:none}
+.news-thumb{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#F6F8FF}
+.news-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.news-thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(11,20,55,.75);color:#fff;font-size:13px;line-height:22px;cursor:pointer;padding:0}
+.post-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;border-top:1px solid var(--line)}
+.post-photos.one{grid-template-columns:1fr}
+.post-photos button{border:0;padding:0;background:#EEF1FF;cursor:zoom-in;display:block;aspect-ratio:4/3;overflow:hidden}
+.post-photos.one button{aspect-ratio:auto}
+.post-photos img{width:100%;height:100%;object-fit:cover;display:block}
+.post-photos.one img{height:auto;max-height:520px;object-fit:contain;background:#fff}
 .auth-box{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--blue-100);border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 12px 28px -14px rgba(11,20,55,.55);font-size:13.5px;max-width:calc(100% - 32px)}
 .auth-box.out{padding:0;border:0;background:none;box-shadow:none}
 .auth-box .who{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
@@ -510,7 +523,7 @@ details[open] .mc-more{display:none}
 .ed-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px;background:#FBFCFF}
 /* Тек көретін пайдаланушы: қосу, өзгерту, өшіру батырмалары жасырылады */
 body.ro [data-jump],body.ro .pc-doc,body.ro #pdocForm,body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
-body.nofiles .st-up,body.nofiles #phToggle,body.nofiles [data-stup],body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
+body.nofiles .st-up:not(.keep-up),body.nofiles #phToggle,body.nofiles [data-stup],body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
 .log-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
 .log-h b{font-size:15.5px}
 .log-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
@@ -1056,7 +1069,9 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
       <button class="btn btn-p" type="button" id="newsToggle">+ Жаңалық қосу</button>
     </div>
     <form class="news-form hide" id="newsForm" autocomplete="off">
-      <textarea id="newsText" rows="7" placeholder="Жаңалық мәтінін осында жазыңыз немесе қойыңыз. **екі жұлдызша** арасындағы сөз қалың болып шығады." aria-label="Жаңалық мәтіні" required></textarea>
+      <textarea id="newsText" rows="7" placeholder="Жаңалық мәтінін осында жазыңыз немесе қойыңыз. **екі жұлдызша** арасындағы сөз қалың болып шығады." aria-label="Жаңалық мәтіні"></textarea>
+      <div class="news-ph"><label class="st-up keep-up" id="newsUpLbl">📷 Фото қосу (PNG, JPG)<input type="file" id="newsPhotos" accept="image/png,image/jpeg,.png,.jpg,.jpeg" multiple hidden></label><span class="note">10 фотоға дейін</span></div>
+      <div class="news-thumbs" id="newsThumbs"></div>
       <div class="news-form-foot"><button class="btn btn-o btn-s" type="button" id="newsCancel">Бас тарту</button><button class="btn btn-p btn-s" type="submit" id="newsSave">Жариялау</button></div>
     </form>
     <div class="news-feed" id="newsFeed"></div>
@@ -2016,23 +2031,61 @@ function renderNews(){
   box.innerHTML=list.map(function(n){
     return '<article class="post"><header class="post-h"><span class="post-av" aria-hidden="true">74</span><span class="post-who"><b>Дарын-74</b><small>№74 мектеп-гимназия · '+esc(newsDate(n.createdAt))+'</small></span>'+
       '<button class="btn-ghost" data-del="news" data-id="'+esc(n.id)+'" aria-label="Жаңалықты өшіру">'+ICONS.trash+'</button></header>'+
-      '<div class="post-b">'+newsHtml(n.text)+'</div>'+
+      ((n.text||"").trim()?'<div class="post-b">'+newsHtml(n.text)+'</div>':'')+newsPhotosHtml(n)+
       '<footer class="post-f"><span>❤️ 👏 🎉</span><span>Құттықтаймыз!</span></footer></article>';
   }).join("");
 }
+/* Жаңалықтың фотолары: файл қоймасына жүктеледі, ал қойма жоқ жерде (GitHub) кішірейтіліп жазбаның ішінде сақталады */
+function newsPhotosHtml(n){
+  var ph=(n.photos||[]).filter(function(p){return p&&(p.id||p.src);}); if(!ph.length) return "";
+  return '<div class="post-photos'+(ph.length===1?' one':'')+'">'+ph.map(function(p,i){
+    var nm=esc(p.name||("Фото "+(i+1)));
+    return p.src?'<button type="button" data-imgsrc="'+esc(p.src)+'" data-name="'+nm+'" aria-label="Фотоны үлкейту"><img src="'+esc(p.src)+'" alt="'+nm+'" loading="lazy"></button>'
+                :'<button type="button" data-view="'+esc(p.id)+'" data-name="'+nm+'" data-kind="img" aria-label="Фотоны үлкейту"><img '+imgSrc(p.id)+' alt="'+nm+'"></button>';
+  }).join("")+'</div>';
+}
+var newsPending=[];
+function renderNewsThumbs(){
+  $("newsThumbs").innerHTML=newsPending.map(function(p,i){ return '<div class="news-thumb"><img src="'+p.url+'" alt="'+esc(p.file.name)+'"><button type="button" data-nphrm="'+i+'" aria-label="Фотоны алып тастау">✕</button></div>'; }).join("");
+}
+function clearNewsPending(){ newsPending.forEach(function(p){ URL.revokeObjectURL(p.url); }); newsPending=[]; $("newsPhotos").value=""; renderNewsThumbs(); }
+$("newsPhotos").addEventListener("change",function(){
+  var files=[].slice.call(this.files||[]), bad=0;
+  files.forEach(function(f){ if(!/^image\/(png|jpeg)$/.test(f.type||"")&&!/\.(png|jpe?g)$/i.test(f.name)){bad++;return;} if(newsPending.length<10) newsPending.push({file:f,url:URL.createObjectURL(f)}); });
+  if(bad) toast("Тек PNG немесе JPG фото қосыңыз"); this.value=""; renderNewsThumbs();
+});
+$("newsThumbs").addEventListener("click",function(e){ var b=e.target.closest("[data-nphrm]"); if(!b) return; var i=+b.getAttribute("data-nphrm"); URL.revokeObjectURL(newsPending[i].url); newsPending.splice(i,1); renderNewsThumbs(); });
+function shrinkImage(file,maxSide,quality){ return new Promise(function(res,rej){ var im=new Image(), u=URL.createObjectURL(file);
+  im.onload=function(){ var k=Math.min(1,maxSide/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+    var g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg",quality)); };
+  im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error("image")); }; im.src=u; }); }
 $("newsToggle").addEventListener("click",function(){ $("newsForm").classList.toggle("hide"); if(!$("newsForm").classList.contains("hide")) $("newsText").focus(); });
-$("newsCancel").addEventListener("click",function(){ $("newsForm").classList.add("hide"); });
+$("newsCancel").addEventListener("click",function(){ $("newsForm").classList.add("hide"); clearNewsPending(); });
 $("newsForm").addEventListener("submit",async function(e){
-  e.preventDefault(); var t=($("newsText").value||"").trim(); if(!t){$("newsText").focus();return;}
+  e.preventDefault(); var t=($("newsText").value||"").trim(); if(!t&&!newsPending.length){$("newsText").focus();return;}
   if(!db){toast("Деректер қоймасына қосылу мүмкін болмады. Claude жүйесіне кіріп, бетті қайта ашыңыз.");return;}
   if(writeDenied||canWrite===false){toast("Сізде жаңалық қосу рұқсаты жоқ.");return;}
-  var b=$("newsSave"); b.disabled=true;
-  try{ await db.collection("news").add({text:t,title:"жаңалық",createdAt:new Date().toISOString()}); $("newsText").value=""; $("newsForm").classList.add("hide"); toast("Жаңалық жарияланды"); }
-  catch(err){ toast(dbErrText(err)); if(err&&err.code==="invalid_argument") writeDenied=true; }
-  finally{ b.disabled=false; }
+  var b=$("newsSave"); b.disabled=true; b.textContent=newsPending.length?"Фото жүктелуде…":"Жариялануда…";
+  try{
+    var photos=[], inline=0;
+    for(var i=0;i<newsPending.length;i++){ var f=newsPending[i].file; b.textContent="Фото "+(i+1)+" / "+newsPending.length+"…";
+      if(assets){ var up=await assets.upload(f); photos.push({id:up.id,name:f.name}); }
+      else { var src=await shrinkImage(f,1280,0.78); if(src.length>300000) src=await shrinkImage(f,960,0.7); inline+=src.length; photos.push({src:src,name:f.name}); } }
+    if(inline>900000){ toast("Фотолар тым көп немесе үлкен. 3–4 фото таңдап, қайталап көріңіз."); return; }
+    var rec={text:t,title:"жаңалық",createdAt:new Date().toISOString()}; if(photos.length) rec.photos=photos;
+    await db.collection("news").add(rec);
+    $("newsText").value=""; clearNewsPending(); $("newsForm").classList.add("hide"); toast("Жаңалық жарияланды");
+  }
+  catch(err){ toast(err&&err.code?dbErrText(err):"Фото жүктелмеді: "+(err&&err.message?err.message:"белгісіз қате")); if(err&&err.code==="invalid_argument") writeDenied=true; }
+  finally{ b.disabled=false; b.textContent="Жариялау"; }
 });
+/* Жазбаның ішінде сақталған фотоны үлкейтіп көрсету */
+document.addEventListener("click",function(e){ var v=e.target.closest("[data-imgsrc]"); if(!v) return; e.preventDefault();
+  var im=$("lbImg"), fr=$("lbPdf"), pv=$("lbPdfView"); fr.hidden=true; fr.removeAttribute("src"); pv.hidden=true; pv.innerHTML="";
+  im.hidden=false; im.src=v.getAttribute("data-imgsrc"); im.alt=v.getAttribute("data-name")||"Фото"; $("lbName").textContent=v.getAttribute("data-name")||"";
+  $("lbOpen").hidden=$("lbDl").hidden=true; $("lb").classList.add("show"); $("lbClose").focus(); });
 /* ---------- Ғылыми серіктестік: суретті жазбалар (жаңалық сияқты) ---------- */
-function photoSrc(id){ if(String(id).indexOf("seed:")===0) var u=seedPhoto(id); return u?'src="'+u+'"':''; return imgSrc(id); }
+function photoSrc(id){ if(String(id).indexOf("seed:")===0){ var u=seedPhoto(id); return u?'src="'+u+'"':''; } return imgSrc(id); }
 function renderPhotos(){
   var box=$("phFeed"); if(!box) return;
   if(!loaded.photos){box.innerHTML='<div class="empty">Жүктелуде…</div>';return;}
