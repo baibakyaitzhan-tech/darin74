@@ -327,6 +327,22 @@ nav.menu a.cur{color:var(--blue);background:var(--blue-50)}
 .pcard{text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:10px;border-color:var(--blue-100);background:linear-gradient(180deg,#fff,#EEF1FF);transition:transform .15s,box-shadow .15s}
 .pcard:hover{transform:translateY(-3px);box-shadow:var(--sh)}
 .pcard .go{font-size:13.5px;font-weight:600;color:var(--blue);margin-top:auto}
+.pc-t{text-decoration:none;color:var(--ink)}
+.pc-t:hover h4{color:var(--blue)}
+.pc-acts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:auto}
+.pc-acts .go{text-decoration:none}
+.pc-acts .go:hover{text-decoration:underline}
+.pc-doc{background:#fff;border:1px dashed var(--blue);border-radius:8px;padding:3px 10px}
+.pdocs{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);max-width:760px}
+.pdocs .st-docs{margin-bottom:12px}
+.pdoc-form{display:flex;flex-direction:column;gap:8px}
+.pdoc-form input[type=text],.pdoc-form input[type=url]{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14.5px;background:#FBFCFF}
+.pdoc-form input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-100)}
+.pdoc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pdoc-row .st-up{margin-top:0}
+.pdoc-row .btn{margin-left:auto}
+.st-doc-a .ficon.lnk{background:var(--blue)}
+a.st-doc-a{text-decoration:none}
 .vid-list{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .vid{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 10px 12px 12px;background:#FBFCFF}
 .vid-list .vid-empty{grid-column:1/-1}
@@ -490,7 +506,7 @@ details[open] .mc-more{display:none}
 .ed-list{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 .ed-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px;background:#FBFCFF}
 /* Тек көретін пайдаланушы: қосу, өзгерту, өшіру батырмалары жасырылады */
-body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
+body.ro .pc-doc,body.ro #pdocForm,body.ro [data-add],body.ro [data-del],body.ro [data-stdel],body.ro [data-stdocdel],body.ro [data-stup],body.ro [data-planedit],body.ro [data-planrm],body.ro [data-diag],
 body.nofiles .st-up,body.nofiles #phToggle,body.nofiles [data-stup],body.ro .st-up,body.ro .plan-btn,body.ro #newsToggle,body.ro #phToggle,body.ro #vidForm,body.ro #newsForm,body.ro #phForm,body.ro #stForm,body.ro #stAddBtn,body.ro #stMentAdd,body.ro #planEd,body.ro #dgEd{display:none!important}
 .log-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
 .log-h b{font-size:15.5px}
@@ -950,14 +966,14 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
       </ul>
     </div>
     <div class="pat">
-      <a class="card pcard" href="#mm-oqu-sayahaty"><h4>«Оқу саяхаты: мәтіннің құпиясын аш»</h4><span class="go">Бейнелерді көру →</span></a>
-      <a class="card pcard" href="#mm-kitanfest"><h4>Kitanfest</h4><span class="go">Бейнелерді көру →</span></a>
-      <a class="card pcard" href="#mm-etnostudy"><h4>Этноstudy</h4><span class="go">Бейнелерді көру →</span></a>
-      <a class="card pcard" href="#batyrlar"><h4>«Батырлар институты»</h4><span class="go">Бейнелерді көру →</span></a>
-      <a class="card pcard" href="#mm-tugan-elge"><h4>«Туған елге тағзым»</h4><span class="go">Бейнелерді көру →</span></a>
-      <a class="card pcard" href="#mm-ya-chitatel"><h4>«Я читатель»</h4><span class="go">Бейнелерді көру →</span></a>
-      <a class="card pcard" href="#mm-video-dubbing"><h4>«Video Dubbing: Ағылшын тілін үйренуде бейнематериалдарды дубляждау»</h4><span class="go">Бейнелерді көру →</span></a>
-      <a class="card pcard" href="#mm-zhasandy-intellekt"><h4>«Жасанды интеллект: Мектептегі жаңа мүмкіндік»</h4><span class="go">Бейнелерді көру →</span></a>
+      <div class="card pcard"><a class="pc-t" href="#mm-oqu-sayahaty"><h4>«Оқу саяхаты: мәтіннің құпиясын аш»</h4></a><div class="pc-acts"><a class="go" href="#mm-oqu-sayahaty">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-oqu-sayahaty:docs">+ Құжат қосу</a></div></div>
+      <div class="card pcard"><a class="pc-t" href="#mm-kitanfest"><h4>Kitanfest</h4></a><div class="pc-acts"><a class="go" href="#mm-kitanfest">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-kitanfest:docs">+ Құжат қосу</a></div></div>
+      <div class="card pcard"><a class="pc-t" href="#mm-etnostudy"><h4>Этноstudy</h4></a><div class="pc-acts"><a class="go" href="#mm-etnostudy">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-etnostudy:docs">+ Құжат қосу</a></div></div>
+      <div class="card pcard"><a class="pc-t" href="#batyrlar"><h4>«Батырлар институты»</h4></a><div class="pc-acts"><a class="go" href="#batyrlar">Бейнелерді көру →</a><a class="go pc-doc" href="#batyrlar:docs">+ Құжат қосу</a></div></div>
+      <div class="card pcard"><a class="pc-t" href="#mm-tugan-elge"><h4>«Туған елге тағзым»</h4></a><div class="pc-acts"><a class="go" href="#mm-tugan-elge">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-tugan-elge:docs">+ Құжат қосу</a></div></div>
+      <div class="card pcard"><a class="pc-t" href="#mm-ya-chitatel"><h4>«Я читатель»</h4></a><div class="pc-acts"><a class="go" href="#mm-ya-chitatel">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-ya-chitatel:docs">+ Құжат қосу</a></div></div>
+      <div class="card pcard"><a class="pc-t" href="#mm-video-dubbing"><h4>«Video Dubbing: Ағылшын тілін үйренуде бейнематериалдарды дубляждау»</h4></a><div class="pc-acts"><a class="go" href="#mm-video-dubbing">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-video-dubbing:docs">+ Құжат қосу</a></div></div>
+      <div class="card pcard"><a class="pc-t" href="#mm-zhasandy-intellekt"><h4>«Жасанды интеллект: Мектептегі жаңа мүмкіндік»</h4></a><div class="pc-acts"><a class="go" href="#mm-zhasandy-intellekt">Бейнелерді көру →</a><a class="go pc-doc" href="#mm-zhasandy-intellekt:docs">+ Құжат қосу</a></div></div>
     </div>
   </div>
 </section>
@@ -979,6 +995,20 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
       <input type="url" id="vidUrl" placeholder="Бейне сілтемесін қойыңыз" aria-label="Бейне сілтемесі" required>
       <button class="btn btn-p" id="vidAdd" type="submit">+ Қосу</button>
     </form>
+    <div class="pdocs" id="pdocs">
+      <h3>Құжаттар</h3>
+      <p class="note" style="margin:4px 0 12px">Жобаның жоспары, сценарийі, есебі, сертификаттары т.б. Файл (PDF, PNG, JPG) немесе сілтеме (Google Drive т.б.) қосуға болады.</p>
+      <ul class="st-docs" id="pdocList"></ul>
+      <form class="pdoc-form" id="pdocForm" autocomplete="off">
+        <input type="text" id="pdocTitle" placeholder="Құжаттың атауы" aria-label="Құжаттың атауы" maxlength="200" required>
+        <input type="url" id="pdocUrl" placeholder="Сілтеме (Google Drive т.б.), міндетті емес" aria-label="Құжаттың сілтемесі">
+        <div class="pdoc-row">
+          <label class="st-up" id="pdocUpLbl">📎 Файл таңдау (PDF, PNG, JPG)<input type="file" id="pdocFile" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden></label>
+          <span class="note" id="pdocFileName"></span>
+          <button class="btn btn-p" id="pdocAdd" type="submit">+ Құжат қосу</button>
+        </div>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -1517,8 +1547,8 @@ function cleanAchievements(rows){
   });
   return out;
 }
-var S = {students:[],mentors:[],achievements:[],materials:[],cases:[],videos:[],news:[],stages:[],photos:[]};
-var loaded = {students:false,mentors:false,achievements:false,materials:false,cases:false,videos:false,news:false,stages:false,photos:false};
+var S = {students:[],mentors:[],achievements:[],materials:[],cases:[],videos:[],news:[],stages:[],photos:[],pdocs:[]};
+var loaded = {students:false,mentors:false,achievements:false,materials:false,cases:false,videos:false,news:false,stages:false,photos:false,pdocs:false};
 /* Ғылыми серіктестік: алғашқы суретті жазбалар, әр қатар фото жеке жазба (HTML файлда суреттер осы жерге енгізіледі) */
 var SEED_PHOTOS={sity1:"",sity2:"",sity3:"",eunu1:"",eunu2:""};
 var PHOTO_SEED=[
@@ -1648,14 +1678,16 @@ var MM_PROJECTS={
 };
 var curProj="batyrlar";
 function route(){
-  var h=(location.hash||"").replace("#","");
+  var h=(location.hash||"").replace("#",""), wantDocs=/:docs$/.test(h); h=h.replace(/:docs$/,"");
   if(h.indexOf("mm-")===0&&MM_PROJECTS[h.slice(3)]){ curProj=h.slice(3); h="batyrlar"; }
   else if(h==="batyrlar") curProj="batyrlar";
   if(PAGES.indexOf(h)<0) h="basty";
-  if(h==="batyrlar"){ $("projTitle").textContent=MM_PROJECTS[curProj]; $("projCrumb").textContent=MM_PROJECTS[curProj]; $("vidList").setAttribute("aria-label",MM_PROJECTS[curProj]+" бейнелері"); if(typeof renderVideos==="function") renderVideos(); }
+  if(h==="batyrlar"){ $("projTitle").textContent=MM_PROJECTS[curProj]; $("projCrumb").textContent=MM_PROJECTS[curProj]; $("vidList").setAttribute("aria-label",MM_PROJECTS[curProj]+" бейнелері"); if(typeof renderVideos==="function") renderVideos(); if(typeof renderPdocs==="function") renderPdocs(); }
   document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("active",p.dataset.page===h);});
   document.querySelectorAll("[data-nav]").forEach(function(a){var on=a.dataset.nav===(NAV_PARENT[h]||h); a.classList.toggle("cur",on); if(on){ a.setAttribute("aria-current","page"); var m=$("menu"); if(m&&m.scrollWidth>m.clientWidth){ m.scrollLeft=Math.max(0,a.offsetLeft-m.offsetLeft-m.clientWidth/2+a.offsetWidth/2); } } else a.removeAttribute("aria-current");});
   window.scrollTo(0,0);
+  /* «+ Құжат қосу» батырмасынан келсе, бет «Құжаттар» бөлімінен ашылады */
+  if(wantDocs&&h==="batyrlar") setTimeout(function(){ var d=$("pdocs"); if(d){ d.scrollIntoView({block:"start"}); var t=$("pdocTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); } },60);
 }
 window.addEventListener("hashchange",route);
 route();
@@ -1895,6 +1927,43 @@ document.addEventListener("submit",async function(e){
     inp.value=""; toast("Сілтеме қосылды");
   }catch(err){ toast(dbErrText(err)); if(err&&err.code==="invalid_argument") writeDenied=true; }
   finally{btn.disabled=false;}
+});
+/* ---------- ММ live: әр жобаның құжаттары (файл немесе сілтеме) ---------- */
+function renderPdocs(){
+  var box=$("pdocList"); if(!box) return;
+  if(!loaded.pdocs){box.innerHTML='<li class="vid-empty">Жүктелуде…</li>';return;}
+  var list=S.pdocs.filter(function(d){return d.project===curProj;}).sort(function(a,b){return String(a.createdAt||"").localeCompare(String(b.createdAt||""));});
+  if(!list.length){box.innerHTML='<li class="vid-empty">Әзірге құжат жоқ.</li>';return;}
+  box.innerHTML=list.map(function(d){
+    var open, ic;
+    if(d.fileId){ var k=fileKind(d); ic=k==="pdf"?"PDF":(ext(d.fileName)||"IMG");
+      open='<button type="button" class="st-doc-a" data-view="'+esc(d.fileId)+'" data-name="'+esc(d.fileName||d.title)+'" data-kind="'+(k==="pdf"?"pdf":"img")+'"><span class="ficon">'+esc(ic)+'</span><span>'+esc(d.title)+'</span></button>'; }
+    else { var u=/^https?:\/\//i.test(d.url||"")?d.url:"#";
+      open='<a class="st-doc-a" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ficon lnk">🔗</span><span>'+esc(d.title)+'</span></a>'; }
+    return '<li class="st-doc">'+open+'<button class="btn-ghost" data-del="pdocs" data-id="'+esc(d.id)+'" aria-label="Құжатты өшіру">'+ICONS.trash+'</button></li>';
+  }).join("");
+}
+$("pdocFile").addEventListener("change",function(){ var f=this.files&&this.files[0]; $("pdocFileName").textContent=f?"Таңдалды: "+f.name:""; if(f&&!$("pdocTitle").value.trim()) $("pdocTitle").value=f.name.replace(/\.[^.]+$/,""); });
+$("pdocForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var title=($("pdocTitle").value||"").trim(), url=($("pdocUrl").value||"").trim(), f=$("pdocFile").files&&$("pdocFile").files[0];
+  if(!title){$("pdocTitle").focus();return;}
+  if(!f&&!url){toast(assets?"Файлды таңдаңыз немесе сілтеме қойыңыз":"Құжаттың сілтемесін қойыңыз (Google Drive т.б.)");return;}
+  if(url&&!/^https?:\/\/\S+$/i.test(url)){toast("Сілтеме https:// деп басталуы керек");$("pdocUrl").focus();return;}
+  if(f&&!isDiploma(f)){toast("Тек PDF, PNG немесе JPG файл жүктеңіз");return;}
+  if(f&&f.size>20*1024*1024){toast("Файл 20 МБ-тан үлкен");return;}
+  if(!db){toast("Деректер қоймасына қосылу мүмкін болмады. Бетті қайта ашыңыз.");return;}
+  if(writeDenied||canWrite===false){toast("Сізде құжат қосу рұқсаты жоқ.");return;}
+  var b=$("pdocAdd"); b.disabled=true; b.textContent=f&&assets?"Жүктелуде…":"Сақталуда…";
+  try{
+    var rec={project:curProj,title:title.slice(0,200),createdAt:new Date().toISOString()};
+    if(url) rec.url=url;
+    if(f&&assets){ var up=await assets.upload(f); rec.fileId=up.id; rec.fileName=f.name; rec.fileType=f.type||up.contentType||""; rec.fileSize=up.sizeBytes||f.size; }
+    else if(f&&!url){ toast("Файл жүктеу бұл жерде әзірге қосылмаған. Сілтеме қойыңыз."); return; }
+    await db.collection("pdocs").add(rec);
+    $("pdocTitle").value=""; $("pdocUrl").value=""; $("pdocFile").value=""; $("pdocFileName").textContent=""; toast("Құжат қосылды");
+  }catch(err){ toast(err&&err.code?dbErrText(err):"Файл жүктелмеді: "+(err&&err.message?err.message:"белгісіз қате")); if(err&&err.code==="invalid_argument") writeDenied=true; }
+  finally{ b.disabled=false; b.textContent="+ Құжат қосу"; }
 });
 /* ---------- Жаңалықтар: әлеуметтік желідегі жазба секілді ---------- */
 var KZ_MONTHS=["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"];
@@ -2307,7 +2376,7 @@ $("stForm").addEventListener("submit",async function(e){
   catch(err){ toast(dbErrText(err)); if(err&&err.code==="invalid_argument") writeDenied=true; }
   finally{ b.disabled=false; }
 });
-function renderAll(){renderTab();renderMonitoring();renderStudents();renderAchievements();renderCases();renderMaterials();renderVideos();renderNews();renderPhotos();renderCaseStudy();renderStages();hydrateLocal();}
+function renderAll(){renderTab();renderMonitoring();renderStudents();renderAchievements();renderCases();renderMaterials();renderVideos();renderPdocs();renderNews();renderPhotos();renderCaseStudy();renderStages();hydrateLocal();}
 
 /* ---------- Формалар ---------- */
 var dirOpts=DIR_KEYS.map(function(k){return [k,DIRS[k].name];});
@@ -2436,7 +2505,7 @@ function subscribeAll(){
 /* ---------- Кіру журналы: кім кірді, қай бөлімді ашты, қашан кіріп-шықты (тек кірген пайдаланушылар) ---------- */
 var visitRef=null, visitBeat=null, lastLoggedPage="";
 function pageLabel(){
-  var h=(location.hash||"").replace("#","")||"basty";
+  var h=(location.hash||"").replace("#","").replace(/:docs$/,"")||"basty";
   if(h.indexOf("mm-")===0&&MM_PROJECTS[h.slice(3)]) return "ММ live: "+MM_PROJECTS[h.slice(3)];
   if(h==="batyrlar") return "ММ live: «Батырлар институты»";
   if(h==="seriktes") return "Ғылыми серіктестік: Зерттеу сәттері";
