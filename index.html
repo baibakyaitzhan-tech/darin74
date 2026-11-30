@@ -1635,7 +1635,7 @@ var db=null, user=null, assets=null, canWrite=null, writeDenied=false;
 var FIREBASE_CONFIG={"apiKey":"AIzaSyCJ8ZyyRT-rGR-OZzbWaB_Ylj8ZcTEBnzA","authDomain":"darin74.firebaseapp.com","projectId":"darin74","storageBucket":"darin74.firebasestorage.app","messagingSenderId":"1056104317710","appId":"1:1056104317710:web:3510a9f3d61aaeacaccd5f"};
 var FB_FILES=false; /* Firebase Storage (Blaze) қосылғанда true етіңіз */
 var FB_BUCKET=FIREBASE_CONFIG&&FB_FILES?FIREBASE_CONFIG.storageBucket:"";
-var STATIC_FILES={"13e03ec0a2d7c7f8cf6e43c3149b4b51":"files/13e03ec0a2d7c7f8cf6e43c3149b4b51.pdf","f1304e41bb10a31c1a326819c710b39d":"files/f1304e41bb10a31c1a326819c710b39d.pdf"}; /* GitHub-та жарияланған файлдар (build-github.ps1 толтырады) */
+var STATIC_FILES={"06226b8a738802478159ea3a265d6dd4":"files/06226b8a738802478159ea3a265d6dd4.pdf","1296a44fc2835558da9c98c032f6772f":"files/1296a44fc2835558da9c98c032f6772f.pdf","13e03ec0a2d7c7f8cf6e43c3149b4b51":"files/13e03ec0a2d7c7f8cf6e43c3149b4b51.pdf","613ee6660730163df62d8c48e1c3da66":"files/613ee6660730163df62d8c48e1c3da66.pdf","6815891628da689631bb5a6659ae3d6b":"files/6815891628da689631bb5a6659ae3d6b.pdf","87038ce5bc5db30b9041dee0c9d002a6":"files/87038ce5bc5db30b9041dee0c9d002a6.pdf","a66aa0cab6f8df881fd0b405a3d6fa19":"files/a66aa0cab6f8df881fd0b405a3d6fa19.jpg","b22187847b6e2918dde9421bf138e478":"files/b22187847b6e2918dde9421bf138e478.pdf","b8dd654795e05d4baf3b2ffc286be57c":"files/b8dd654795e05d4baf3b2ffc286be57c.pdf","be2372af4458edab13be9658ebb76bd6":"files/be2372af4458edab13be9658ebb76bd6.pdf","c03822170528788721cf7b50b9e2fb5d":"files/c03822170528788721cf7b50b9e2fb5d.pdf","ce45618b132a85edfc897e550b8d3342":"files/ce45618b132a85edfc897e550b8d3342.pdf","d91cdb5a31479e23087e9f6e33770b83":"files/d91cdb5a31479e23087e9f6e33770b83.pdf","f1304e41bb10a31c1a326819c710b39d":"files/f1304e41bb10a31c1a326819c710b39d.pdf","ff04876367497eb4ab91f79b09a62389":"files/ff04876367497eb4ab91f79b09a62389.pdf"}; /* GitHub-та жарияланған файлдар (build-github.ps1 толтырады) */
 var fbUser=null, fbIsAdmin=false;
 var LOGIN_HINT="Дерек қосу немесе өшіру үшін алдымен төмендегі «Мұғалім ретінде кіру» батырмасын басыңыз.";
 var curDir="bastauysh";
@@ -2808,7 +2808,8 @@ async function importSnapshot(){
     /* Сайтта өшірілген бастапқы кезең жазбалары мұнда да болмайды */
     if(col==="stages") rows=rows.filter(function(r){ return String(r.id).indexOf("mirzaeva-")!==0||ids[r.id]; });
     rows=rows.filter(function(r){ return !ids[r.id]; });
-    snap.cols[col].forEach(function(r){ var o=Object.assign({},r); if(o.fileId&&fileMap[o.fileId]) o.fileId=fileMap[o.fileId]; rows.push(o); });
+    snap.cols[col].forEach(function(r){ var o=Object.assign({},r); if(o.fileId&&fileMap[o.fileId]) o.fileId=fileMap[o.fileId];
+      if(Array.isArray(o.photos)) o.photos=o.photos.map(function(p){ return p&&p.id&&fileMap[p.id]?Object.assign({},p,{id:fileMap[p.id]}):p; }); rows.push(o); });
     localStorage.setItem("darin74_"+col,JSON.stringify(rows));
   });
   localStorage.setItem("darin74_snapVer",snap.ver);
