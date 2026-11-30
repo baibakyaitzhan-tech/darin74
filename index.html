@@ -526,6 +526,10 @@ body.nofiles .st-up,body.nofiles #phToggle,body.nofiles [data-stup],body.ro .st-
 .post-b.post-t p,.post-b.post-t p:first-child{background:linear-gradient(100deg,#EEF1FF,#F5EEFF);border-radius:12px;padding:10px 12px;margin:0;font-family:var(--f-body);font-size:15px;color:var(--navy)}
 .post-img{display:block;width:100%;border:0;border-top:1px solid var(--line);padding:0;background:#fff;cursor:zoom-in}
 .post-img img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto}
+.lb-pdfv{width:min(960px,100%);height:calc(100% - 80px);overflow:auto;background:#525659;border-radius:10px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.lb-pdfv[hidden]{display:none}
+.lb-pdfv canvas{background:#fff;max-width:100%;height:auto;box-shadow:0 4px 14px rgba(0,0,0,.35);flex-shrink:0}
+.lb-pdfv .lb-msg{color:#fff;font-size:15px;margin:auto}
 .lb iframe{width:min(960px,100%);height:calc(100% - 80px);border:0;border-radius:10px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .lb img[hidden],.lb iframe[hidden],.lb .bar a[hidden]{display:none}
 .lb .bar{display:flex;gap:12px;align-items:center;color:#fff;font-size:14px;flex-wrap:wrap;justify-content:center}
@@ -1431,6 +1435,7 @@ section.page.active > .wrap:not(:first-child){animation:riseIn .45s cubic-bezier
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Дипломды көру">
   <img id="lbImg" alt="">
   <iframe id="lbPdf" title="Диплом (PDF)" hidden></iframe>
+  <div class="lb-pdfv" id="lbPdfView" role="document" aria-label="PDF құжат" hidden></div>
   <div class="bar"><span id="lbName"></span><a class="btn btn-w btn-s" id="lbOpen" href="#" target="_blank" rel="noopener">Жаңа бетте ашу</a><a class="btn btn-w btn-s" id="lbDl" href="#" download>Жүктеп алу</a><button class="btn btn-w btn-s" id="lbClose">Жабу</button></div>
 </div>
 <!-- GitHub (Firebase) нұсқасы: мұғалімнің кіруі және әкімші терезесі -->
@@ -1628,14 +1633,38 @@ function localUrl(id){ if(localUrls[id]) return Promise.resolve(localUrls[id]); 
 function hydrateLocal(){ document.querySelectorAll("img[data-localimg]").forEach(function(im){ var id=im.getAttribute("data-localimg"); im.removeAttribute("data-localimg"); localUrl(id).then(function(u){ if(u) im.src=u; }); }); }
 /* Диплом (PNG/JPG немесе PDF) сайттың ішіндегі терезеде ашылады */
 function viewImage(id,name,kind){ var pdf=kind==="pdf"||/\.pdf$/i.test(name||""); var p=String(id).indexOf("seed:")===0?Promise.resolve(seedPhoto(id)||null):isLocal(id)?localUrl(id):Promise.resolve(blobUrl(id)); p.then(function(u){ if(!u){toast("Файл табылмады");return;}
-  var im=$("lbImg"), fr=$("lbPdf");
-  if(pdf){ im.hidden=true; im.removeAttribute("src"); fr.hidden=false; fr.src=u; }
-  else { fr.hidden=true; fr.removeAttribute("src"); im.hidden=false; im.src=u; im.alt=name||"Диплом"; }
+  var im=$("lbImg"), fr=$("lbPdf"), pv=$("lbPdfView");
+  if(pdf){ im.hidden=true; im.removeAttribute("src"); fr.hidden=true; fr.removeAttribute("src"); pv.hidden=false;
+    /* PDF беттері сайттың өзінде суретке айналып көрсетіледі (Claude терезесі ішкі PDF көрсеткішті бұғаттайды) */
+    renderPdfInto(pv,u).catch(function(){ pv.hidden=true; pv.innerHTML=""; fr.hidden=false; fr.src=u; }); }
+  else { fr.hidden=true; fr.removeAttribute("src"); pv.hidden=true; pv.innerHTML=""; im.hidden=false; im.src=u; im.alt=name||"Диплом"; }
   $("lbName").textContent=name||""; $("lbOpen").href=u; $("lbDl").href=u; $("lbDl").setAttribute("download",name||(pdf?"Диплом.pdf":"Диплом.png"));
   /* Сайт сілтемемен ашылғанда жаңа бет пен жүктеу батырмалары жұмыс істемейді, сондықтан тек HTML файлда көрсетіледі */
   $("lbOpen").hidden=$("lbDl").hidden=!isLocal(id)&&!(db&&db.local);
   $("lb").classList.add("show"); $("lbClose").focus(); }); }
-function closeLb(){ $("lb").classList.remove("show"); $("lbPdf").removeAttribute("src"); }
+function closeLb(){ $("lb").classList.remove("show"); $("lbPdf").removeAttribute("src"); pdfJob++; $("lbPdfView").innerHTML=""; }
+/* PDF.js (Mozilla, Apache-2.0): lib/ папкасында сайтпен бірге жарияланады */
+var pdfjsReady=null, pdfJob=0;
+function loadPdfjs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsReady) pdfjsReady=new Promise(function(res,rej){ var s=document.createElement("script"); s.src="lib/pdf.min.js"; s.onload=function(){ if(!window.pdfjsLib){rej(new Error("pdfjs"));return;} pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js"; res(pdfjsLib); }; s.onerror=function(){ pdfjsReady=null; rej(new Error("pdfjs")); }; document.head.appendChild(s); });
+  return pdfjsReady;
+}
+async function renderPdfInto(box,u){
+  var job=++pdfJob; box.innerHTML='<div class="lb-msg">Құжат ашылуда…</div>';
+  var lib=await loadPdfjs();
+  var resp=await fetch(u); if(!resp.ok) throw new Error("HTTP "+resp.status);
+  var doc=await lib.getDocument({data:new Uint8Array(await resp.arrayBuffer())}).promise;
+  if(job!==pdfJob) return; box.innerHTML="";
+  var w=Math.max(280,Math.min(box.clientWidth-28,1000)), dpr=Math.min(window.devicePixelRatio||1,2);
+  for(var i=1;i<=doc.numPages;i++){
+    var pg=await doc.getPage(i); if(job!==pdfJob) return;
+    var base=pg.getViewport({scale:1}), vp=pg.getViewport({scale:w/base.width*dpr});
+    var c=document.createElement("canvas"); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height); c.style.width=Math.floor(vp.width/dpr)+"px";
+    c.setAttribute("aria-label",i+"-бет"); box.appendChild(c);
+    await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+  }
+}
 document.addEventListener("click",function(e){
   var v=e.target.closest("[data-view]"); if(v){ e.preventDefault(); viewImage(v.getAttribute("data-view"),v.getAttribute("data-name"),v.getAttribute("data-kind")); return; }
   var l=e.target.closest("[data-local]"); if(l){ e.preventDefault(); localUrl(l.getAttribute("data-local")).then(function(u){ if(!u){toast("Файл бұл компьютерде табылмады");return;} var w=window.open(u,"_blank"); if(!w) location.href=u; }); }
