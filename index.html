@@ -1660,8 +1660,14 @@ function viewImage(id,name,kind){ var pdf=kind==="pdf"||/\.pdf$/i.test(name||"")
   var im=$("lbImg"), fr=$("lbPdf"), pv=$("lbPdfView");
   if(pdf){ im.hidden=true; im.removeAttribute("src"); fr.hidden=true; fr.removeAttribute("src"); pv.hidden=false;
     /* PDF беттері сайттың өзінде суретке айналып көрсетіледі (Claude терезесі ішкі PDF көрсеткішті бұғаттайды) */
-    renderPdfInto(pv,u).catch(function(){ pv.hidden=true; pv.innerHTML=""; fr.hidden=false; fr.src=u; }); }
-  else { fr.hidden=true; fr.removeAttribute("src"); pv.hidden=true; pv.innerHTML=""; im.hidden=false; im.src=u; im.alt=name||"Диплом"; }
+    renderPdfInto(pv,u).catch(function(err){
+      if(window.pdfjsLib){ pv.innerHTML='<div class="lb-msg">Бұл PDF файлды ашу мүмкін болмады'+(err&&err.name==="PasswordException"?': файл құпиясөзбен қорғалған':': файл зақымдалған болуы мүмкін')+'.</div>'; }
+      else { pv.hidden=true; pv.innerHTML=""; fr.hidden=false; fr.src=u; } }); }
+  else { fr.hidden=true; fr.removeAttribute("src"); pv.hidden=true; pv.innerHTML="";
+    /* Сурет ашылмаса (атауында .pdf жоқ PDF болуы мүмкін), PDF ретінде көрсетіледі */
+    im.onerror=function(){ im.onerror=null; im.hidden=true; im.removeAttribute("src"); pv.hidden=false;
+      renderPdfInto(pv,u).catch(function(){ pv.innerHTML='<div class="lb-msg">Бұл файлды сайтта ашу мүмкін болмады.</div>'; }); };
+    im.hidden=false; im.src=u; im.alt=name||"Диплом"; }
   $("lbName").textContent=name||""; $("lbOpen").href=u; $("lbDl").href=u; $("lbDl").setAttribute("download",name||(pdf?"Диплом.pdf":"Диплом.png"));
   /* Сайт сілтемемен ашылғанда жаңа бет пен жүктеу батырмалары жұмыс істемейді, сондықтан тек HTML файлда көрсетіледі */
   $("lbOpen").hidden=$("lbDl").hidden=!isLocal(id)&&!(db&&db.local);
@@ -1958,7 +1964,7 @@ function renderMaterials(){
       '<div class="meta">'+esc(m.kind)+' · '+esc(m.author||"")+(m.createdAt?' · '+fmtDate(m.createdAt):'')+'</div>'+
       (m.desc?'<p style="font-size:14px;color:var(--muted);margin-top:6px">'+esc(m.desc)+'</p>':'')+
       '<div class="acts">'+(m.direction==="zhalpy"?'<span class="chip gray">Жалпы</span>':dirTag(m.direction))+
-      (m.fileId?'<a '+fileAttrs(m.fileId)+'>Ашу</a>':'<span class="note">Файл жоқ</span>')+
+      (m.fileId?(fileKind(m)==="other"?'<a '+fileAttrs(m.fileId)+'>Ашу</a>':'<button type="button" class="linkbtn" data-view="'+esc(m.fileId)+'" data-kind="'+(fileKind(m)==="pdf"?"pdf":"img")+'" data-name="'+esc(m.fileName||m.title||"")+'">Ашу</button>'):'<span class="note">Файл жоқ</span>')+
       '<span style="flex:1"></span><button class="btn-ghost" data-del="materials" data-id="'+esc(m.id)+'" aria-label="Өшіру">'+ICONS.trash+'</button></div></div></article>';
   }).join("");
 }
