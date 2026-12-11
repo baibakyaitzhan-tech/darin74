@@ -1656,12 +1656,26 @@ function isDiploma(f){var n=(f.name||"").toLowerCase(); return /\.(pdf|png|jpe?g
 function fileKind(r){var n=(r.fileName||"").toLowerCase(), t=r.fileType||""; if(/pdf/.test(t)||/\.pdf$/.test(n)) return "pdf"; if(/^image\//.test(t)||/\.(png|jpe?g|webp|gif)$/.test(n)) return "img"; return "other";}
 /* Файлдың мекенжайы: Firebase нұсқасында Storage-тан, Claude нұсқасында /_blob/ арқылы */
 function blobUrl(id){ if(STATIC_FILES[id]) return STATIC_FILES[id]; return FB_BUCKET?"https://firebasestorage.googleapis.com/v0/b/"+FB_BUCKET+"/o/"+encodeURIComponent("files/"+id)+"?alt=media":"/_blob/"+encodeURIComponent(id); }
-function isLocal(id){return String(id).indexOf("local-")===0;}
+function isLocal(id){id=String(id); return id.indexOf("local-")===0||id.indexOf("fs-")===0;}
+/* GitHub нұсқасы (Storage жоқ): файл Firestore-дағы «blobs» жинағына 700 КБ-тық бөліктермен жазылады */
+var FS_CHUNK=700000;
+var fsAssets={ upload: async function(file){
+  var id="fs-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  var b64=String(await fileToDataUrl(file)).replace(/^data:[^,]*,/,""), n=Math.max(1,Math.ceil(b64.length/FS_CHUNK)), type=file.type||"application/octet-stream";
+  for(var i=0;i<n;i++) await db.collection("blobs").doc(id+"_"+i).set({fid:id,i:i,n:n,type:type,name:file.name||"",data:b64.slice(i*FS_CHUNK,(i+1)*FS_CHUNK)});
+  return {id:id,sizeBytes:file.size,contentType:type}; } };
+function fsBlob(id){ return db.collection("blobs").where("fid","==",id).get().then(function(snap){
+  var parts=[]; snap.forEach(function(d){ parts.push(d.data()); }); if(!parts.length||parts.length<parts[0].n) return null;
+  parts.sort(function(a,b){return a.i-b.i;}); return dataUriBlob("data:"+parts[0].type+";base64,"+parts.map(function(p){return p.data;}).join("")); }); }
 function fileAttrs(id){return isLocal(id)?'href="#" data-local="'+esc(id)+'"':'href="'+blobUrl(id)+'" target="_blank" rel="noopener"';}
 function imgSrc(id){return isLocal(id)?'data-localimg="'+esc(id)+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="':'src="'+blobUrl(id)+'" loading="lazy"';}
 var localUrls={};
-function localUrl(id){ if(localUrls[id]) return Promise.resolve(localUrls[id]); return LocalFiles.get(id).then(function(rec){ if(!rec) return null; localUrls[id]=URL.createObjectURL(rec.blob); return localUrls[id]; }); }
+function localUrl(id){ if(localUrls[id]) return Promise.resolve(localUrls[id]);
+  if(String(id).indexOf("fs-")===0){ if(!db||db.local) return Promise.resolve(null); localUrls[id]=fsBlob(id).then(function(b){ if(!b){ delete localUrls[id]; return null; } localUrls[id]=URL.createObjectURL(b); return localUrls[id]; }).catch(function(){ delete localUrls[id]; return null; }); return localUrls[id]; }
+  return LocalFiles.get(id).then(function(rec){ if(!rec) return null; localUrls[id]=URL.createObjectURL(rec.blob); return localUrls[id]; }); }
 function hydrateLocal(){ document.querySelectorAll("img[data-localimg]").forEach(function(im){ var id=im.getAttribute("data-localimg"); im.removeAttribute("data-localimg"); localUrl(id).then(function(u){ if(u) im.src=u; }); }); }
+/* Жаңа салынған суреттер (деректер жаңарғанда) де бірден көрсетіледі */
+new MutationObserver(function(){ if(hydrateLocal._t) return; hydrateLocal._t=setTimeout(function(){ hydrateLocal._t=0; if(document.querySelector("img[data-localimg]")) hydrateLocal(); },60); }).observe(document.documentElement,{childList:true,subtree:true});
 /* Диплом (PNG/JPG немесе PDF) сайттың ішіндегі терезеде ашылады */
 function viewImage(id,name,kind){ var pdf=kind==="pdf"||/\.pdf$/i.test(name||""); var p=String(id).indexOf("seed:")===0?Promise.resolve(seedPhoto(id)||null):isLocal(id)?localUrl(id):Promise.resolve(blobUrl(id)); p.then(function(u){ if(!u){toast("Файл табылмады");return;}
   var im=$("lbImg"), fr=$("lbPdf"), pv=$("lbPdfView");
@@ -2738,7 +2752,7 @@ async function connectFirebase(){
   catch(e){ st.textContent="Деректер қоймасына қосылу мүмкін болмады. Интернетті тексеріп, бетті қайта ашыңыз."; st.classList.add("show"); for(var k in loaded) loaded[k]=true; renderAll(); return; }
   firebase.initializeApp(FIREBASE_CONFIG);
   db=firebase.firestore(); var storage=firebase.storage(), auth=firebase.auth();
-  if(!FB_FILES){ assets=null; document.body.classList.add("nofiles"); } else assets={ upload: async function(file){ var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10); await storage.ref("files/"+id).put(file,{contentType:file.type||"application/octet-stream"}); return {id:id,sizeBytes:file.size,contentType:file.type||""}; } };
+  if(!FB_FILES){ assets=fsAssets; } else assets={ upload: async function(file){ var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10); await storage.ref("files/"+id).put(file,{contentType:file.type||"application/octet-stream"}); return {id:id,sizeBytes:file.size,contentType:file.type||""}; } };
   user={ id: async function(){ return fbUser?fbUser.uid:null; } };
   canWrite=false; renderAuth();
   auth.getRedirectResult().catch(function(err){ if(err&&err.code) toast("Кіру сәтсіз аяқталды: "+err.code); });
